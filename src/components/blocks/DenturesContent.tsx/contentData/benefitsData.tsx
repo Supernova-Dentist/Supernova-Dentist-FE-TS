@@ -3,28 +3,28 @@ import { GiStethoscope } from 'react-icons/gi';
 import { IoHappy } from 'react-icons/io5';
 
 export default {
-  title: 'How Root Canal Treatment Benefits You',
+  title: 'How Dentures Can Help',
   description:
-    'Root canal treatment removes infection, relieves pain, and restores your tooth so you can return to normal life comfortably:',
+    'Replacing missing teeth can make a difference to how you eat, speak and feel about your smile.',
 
   content: [
     {
       id: 1,
       icon: <GiStethoscope className='h-12 w-12 text-gold' />,
-      header: 'Removes Infection',
-      text: 'We carefully clean and disinfect the inside of your tooth to eliminate bacteria and stop the infection at its source.',
+      header: 'Eating',
+      text: 'Dentures can make chewing easier once you get used to wearing them.',
     },
     {
       id: 2,
       icon: <FaTooth className='h-12 w-12 text-gold' />,
-      header: 'Saves Your Natural Tooth',
-      text: 'Avoid extraction by preserving your natural tooth structure, helping maintain your bite and appearance.',
+      header: 'Speaking',
+      text: 'If missing teeth make certain sounds harder to pronounce, dentures may help as you get used to speaking with them.',
     },
     {
       id: 3,
       icon: <IoHappy className='h-12 w-12 text-gold' />,
-      header: 'Relieves Pain and Restores Comfort',
-      text: 'Treatment is designed to relieve discomfort and allow you to eat, speak and smile with confidence again.',
+      header: 'Smiling',
+      text: 'Dentures fill gaps left by missing teeth, which may help you feel more comfortable smiling.',
     },
   ],
 };
