@@ -1,5 +1,6 @@
 'use client';
 
+import RedirectProgressBar, { REDIRECT_DELAY_MS } from '@/components/RedirectProgressBar/RedirectProgressBar';
 import { getNewPatientOffer, newPatientOfferBookingUrl, newPatientOfferId, newPatientOfferPage } from '@/lib/newPatientOffer';
 import { practiceLocation } from '@/lib/practiceLocation';
 import { buildSubmissionTracking, pushAnalyticsEvent, trackGoogleAdsConversion, trackMetaLead } from '@/lib/tracking';
@@ -20,6 +21,14 @@ const fields = [
   { name: 'phone', label: 'Mobile or telephone number', type: 'tel', autoComplete: 'tel', maxLength: 50 },
 ] as const;
 
+function trackBookingHandoff(pathname: string) {
+  try {
+    pushAnalyticsEvent({ event: 'new_patient_offer_booking_handoff', campaign, landing_page: pathname });
+  } catch {
+    // Analytics must never interrupt the booking handoff.
+  }
+}
+
 type OfferSectionProps = {
   smileMakeover?: boolean;
   showGeneralEnquiryLink?: boolean;
@@ -36,8 +45,11 @@ export function NewPatientOfferSection({ fallback, ...props }: OfferSectionProps
 function OfferForm({ label, smileMakeover = false, showGeneralEnquiryLink = false, formId }: Omit<OfferSectionProps, 'fallback'> & { label: string }) {
   const pathname = usePathname();
   const statusRef = useRef<HTMLHeadingElement>(null);
+  const bookingLinkRef = useRef<HTMLAnchorElement>(null);
   const submittingRef = useRef(false);
+  const redirectTimerRef = useRef<number | undefined>(undefined);
   const [submitted, setSubmitted] = useState(false);
+  const [redirectCancelled, setRedirectCancelled] = useState(false);
   const [error, setError] = useState('');
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<PromotionFormData>({
     resolver: zodResolver(promotionSignupSchema),
@@ -49,8 +61,20 @@ function OfferForm({ label, smileMakeover = false, showGeneralEnquiryLink = fals
   }, []);
 
   useEffect(() => {
-    if (submitted) statusRef.current?.focus();
-  }, [submitted]);
+    if (!submitted) return;
+    statusRef.current?.focus();
+    const timer = window.setTimeout(() => {
+      trackBookingHandoff(pathname);
+      window.location.assign(newPatientOfferBookingUrl);
+    }, REDIRECT_DELAY_MS);
+    redirectTimerRef.current = timer;
+    return () => window.clearTimeout(timer);
+  }, [pathname, submitted]);
+
+  function cancelBookingRedirect() {
+    window.clearTimeout(redirectTimerRef.current);
+    setRedirectCancelled(true);
+  }
 
   async function submit(details: PromotionFormData) {
     if (submittingRef.current) return;
@@ -90,11 +114,9 @@ function OfferForm({ label, smileMakeover = false, showGeneralEnquiryLink = fals
       pushAnalyticsEvent({ event, campaign, landing_page: pathname });
       trackMetaLead();
       if (!existingLead) trackGoogleAdsConversion({ send_to: 'AW-16737398524/x3ILCLDm7eYZEPzdga0-' });
-      pushAnalyticsEvent({ event: 'new_patient_offer_booking_handoff', campaign, landing_page: pathname });
     } catch {
       // Analytics must never interrupt a saved enquiry or the booking handoff.
     }
-    window.location.assign(newPatientOfferBookingUrl);
   }
 
   return (
@@ -114,8 +136,26 @@ function OfferForm({ label, smileMakeover = false, showGeneralEnquiryLink = fals
           {submitted ? (
             <div className='space-y-3'>
               <h3 ref={statusRef} tabIndex={-1} className='text-2xl'>We’ve received your details</h3>
-              <p>Choose an appointment in <a href={newPatientOfferBookingUrl} className='font-semibold underline underline-offset-4'>our patient portal</a> to complete your booking.</p>
-              <p>Need help booking? Call <a href={practiceLocation.phoneHref} className='font-semibold underline underline-offset-4'>{practiceLocation.phone}</a>.</p>
+              <p>Choose an appointment in our patient portal to complete your booking.</p>
+              {!redirectCancelled && (
+                <>
+                  <p>Opening the patient portal in five seconds…</p>
+                  <div aria-hidden='true' className='motion-reduce:hidden'><RedirectProgressBar /></div>
+                </>
+              )}
+              <div className='flex flex-wrap items-center gap-x-4'>
+                <a ref={bookingLinkRef} href={newPatientOfferBookingUrl} onClick={() => {
+                  cancelBookingRedirect();
+                  trackBookingHandoff(pathname);
+                }} className='inline-flex min-h-11 items-center font-semibold underline underline-offset-4'>Choose an appointment</a>
+                {!redirectCancelled && (
+                  <button type='button' onClick={() => {
+                    cancelBookingRedirect();
+                    bookingLinkRef.current?.focus();
+                  }} className='min-h-11 underline underline-offset-4'>Stay on this page</button>
+                )}
+              </div>
+              <p>Need help booking? Call <a href={practiceLocation.phoneHref} onClick={cancelBookingRedirect} className='font-semibold underline underline-offset-4'>{practiceLocation.phone}</a>.</p>
             </div>
           ) : (
             <form method='post' onSubmit={(event) => { void handleSubmit(submit)(event); }} aria-label='£69 new patient examination enquiry' className='space-y-4' noValidate>

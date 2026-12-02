@@ -1,4 +1,4 @@
-import { getNewPatientOffer, newPatientOfferPage } from '@/lib/newPatientOffer';
+import { getNewPatientOffer, newPatientOfferBookingUrl, newPatientOfferPage } from '@/lib/newPatientOffer';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { NewPatientOfferBanner } from './NewPatientOfferBanner';
@@ -11,10 +11,39 @@ vi.mock('next/navigation', () => ({ usePathname: () => landingPage }));
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   window.history.replaceState({}, '', '/');
+});
+
+it('shows the confirmation and starts the five-second redirect only after a successful save', async () => {
+  vi.setSystemTime(new Date('2026-12-02T12:00:00Z'));
+  vi.stubEnv('NEXT_PUBLIC_SUPERNOVA_BE_URL', 'https://example.test');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ alreadyExists: false }) }));
+  const schedule = vi.spyOn(window, 'setTimeout');
+  const cancel = vi.spyOn(window, 'clearTimeout');
+  render(<NewPatientOfferProvider initialLabel='New patient offer'><NewPatientOfferSection /></NewPatientOfferProvider>);
+
+  expect(schedule).not.toHaveBeenCalledWith(expect.any(Function), 5000);
+  fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Test Patient' } });
+  fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'patient@example.test' } });
+  fireEvent.change(screen.getByLabelText('Mobile or telephone number'), { target: { value: '07700 900123' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to booking' }));
+
+  const confirmation = await screen.findByRole('heading', { name: 'We’ve received your details' });
+  expect(confirmation).toHaveFocus();
+  expect(screen.getByText('Opening the patient portal in five seconds…')).toBeVisible();
+  const bookingLink = screen.getByRole('link', { name: 'Choose an appointment' });
+  expect(bookingLink).toHaveAttribute('href', newPatientOfferBookingUrl);
+  const timerIndex = schedule.mock.calls.findIndex(([, delay]) => delay === 5000);
+  expect(timerIndex).toBeGreaterThanOrEqual(0);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Stay on this page' }));
+  expect(cancel).toHaveBeenCalledWith(schedule.mock.results[timerIndex].value);
+  expect(screen.queryByText('Opening the patient portal in five seconds…')).not.toBeInTheDocument();
+  expect(bookingLink).toHaveFocus();
 });
 
 it('files offer enquiries under the new patient exam while preserving the originating campaign page', async () => {

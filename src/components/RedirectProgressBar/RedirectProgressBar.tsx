@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 
-const DURATION = 5;
+export const REDIRECT_DELAY_MS = 5000;
 
 export default function RedirectProgressBar() {
   return (
@@ -11,7 +11,7 @@ export default function RedirectProgressBar() {
         className="h-full bg-gold"
         initial={{ width: '0%' }}
         animate={{ width: '100%' }}
-        transition={{ duration: DURATION, ease: 'linear' }}
+        transition={{ duration: REDIRECT_DELAY_MS / 1000, ease: 'linear' }}
       />
     </div>
   );
