@@ -132,7 +132,9 @@ const MainNav = () => {
     }
   }
 
-  const offerSpacer = showOffer ? <div aria-hidden='true' className={offerBannerHeight} /> : null;
+  const offerSpacer = showOffer ? (
+    <div aria-hidden='true' className={`${offerBannerHeight}${isMounted ? '' : ' bg-grey'}`} />
+  ) : null;
   if (!isMounted) return offerSpacer;
 
   return (

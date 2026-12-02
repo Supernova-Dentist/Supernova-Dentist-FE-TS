@@ -18,7 +18,7 @@ export function NewPatientOfferBanner({ label, pathname, onDismiss }: { label: s
   const ctaClassName = 'inline-flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-0 rounded-sm text-center text-[0.8125rem] font-semibold leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc7da] sm:text-sm';
   const ctaContent = (
     <>
-      <span><span className='hidden text-[#ffc7da] sm:inline'>{label} · </span>£69 new patient examination</span>
+      <span><span className='hidden text-[#ffc7da] sm:inline'>{label} | </span>£69 new patient examination</span>
       <span className='inline-flex items-center gap-1.5 text-[#ffc7da] underline underline-offset-4'>{newPatientOfferCta}<FiArrowRight aria-hidden='true' /></span>
     </>
   );
