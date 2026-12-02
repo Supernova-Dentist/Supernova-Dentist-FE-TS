@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FiArrowRight } from 'react-icons/fi';
 import { DentallyPortal } from '@/lib/constants';
 import AuroraStars from './AuroraStars';
+import ChristmasSnow from './ChristmasSnow';
 import styles from './AuroraHero.module.css';
 
 function AuroraHorizon() {
@@ -120,13 +121,17 @@ function AuroraHorizon() {
 }
 
 export default function AuroraHero() {
+  const isChristmasSeason = new Date().getUTCMonth() === 11;
+
   return (
     <section aria-labelledby='home-hero-title' className={styles.hero}>
       <div className={styles.backdrop} aria-hidden='true' />
       <div className={styles.noise} aria-hidden='true' />
-      <div className={styles.stars} aria-hidden='true'>
-        <AuroraStars />
-      </div>
+      {!isChristmasSeason && (
+        <div className={styles.stars} aria-hidden='true'>
+          <AuroraStars />
+        </div>
+      )}
 
       <div className={styles.inner}>
         <div className={styles.introduction}>
@@ -137,17 +142,17 @@ export default function AuroraHero() {
 
           <h1 id='home-hero-title' className={styles.title}>
             <span className={styles.titleLine}>
-              Modern <span className={styles.mobileBreak}>dentistry,</span>
+              Private dentist <span className={styles.mobileBreak}>in Bridgwater.</span>
             </span>
             <span className={styles.titleLine}>
-              <span className={styles.goldWord}>thoughtfully</span>{' '}
-              <span className={`${styles.mobileBreak} ${styles.ivoryWord}`}>delivered.</span>
+              <span className={styles.goldWord}>Thoughtful</span>{' '}
+              <span className={`${styles.mobileBreak} ${styles.ivoryWord}`}>care.</span>
             </span>
           </h1>
 
           <p className={styles.summary}>
-            Personal general, cosmetic and implant dentistry from a welcoming team, in a calm modern practice designed
-            around you.
+            General, cosmetic and implant dentistry from a welcoming team at a calm modern practice in Bridgwater,
+            Somerset.
           </p>
         </div>
 
@@ -169,6 +174,7 @@ export default function AuroraHero() {
           </Link>
         </div>
       </div>
+      {isChristmasSeason && <ChristmasSnow />}
     </section>
   );
 }

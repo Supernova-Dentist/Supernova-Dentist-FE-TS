@@ -109,6 +109,131 @@
   display: block;
 }
 
+.christmasSnow {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 100% 4%, rgb(234 196 128 / 19%), transparent 32%),
+    radial-gradient(ellipse at 100% 44%, rgb(35 104 78 / 34%), transparent 55%),
+    radial-gradient(ellipse at 1% 90%, rgb(62 117 96 / 20%), transparent 35%);
+  pointer-events: none;
+}
+
+.christmasSnow::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 92% 17%, rgb(250 223 175 / 25%), transparent 1.1rem),
+    radial-gradient(circle at 97% 29%, rgb(246 215 161 / 17%), transparent 1.65rem),
+    radial-gradient(circle at 86% 10%, rgb(255 239 204 / 20%), transparent 0.7rem),
+    radial-gradient(circle at 6% 76%, rgb(222 240 231 / 16%), transparent 1.35rem),
+    radial-gradient(circle at 1% 86%, rgb(236 218 174 / 18%), transparent 0.9rem);
+  content: '';
+}
+
+.snowflake {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--snow-x);
+  width: var(--snow-size);
+  opacity: var(--snow-opacity);
+}
+
+.snowflake::before {
+  position: absolute;
+  inset-block-start: var(--snow-y);
+  width: 100%;
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf6 20%, rgb(234 245 243 / 82%) 48%, transparent 78%);
+  box-shadow: 0 0 0.5rem rgb(228 242 239 / 40%);
+  content: '';
+}
+
+.snowPause,
+.snowPauseLabel {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snowflake {
+    animation: christmas-snow-drift var(--snow-duration) linear var(--snow-delay) infinite;
+  }
+
+  .snowflake::before {
+    inset-block-start: -8px;
+  }
+
+  .snowPause {
+    display: block;
+  }
+
+  .snowPauseLabel {
+    position: absolute;
+    z-index: 4;
+    inset-inline-end: 0.75rem;
+    inset-block-end: 0.5rem;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    padding-inline: 0.75rem;
+    border-radius: 9999px;
+    color: var(--ivory);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .snowPauseLabel::before {
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1px solid var(--champagne);
+    border-radius: 0.15rem;
+    content: '';
+  }
+
+  .snowPause:focus-visible + .snowPauseLabel {
+    outline: 2px solid var(--ivory);
+    outline-offset: 2px;
+  }
+
+  .snowPause:checked + .snowPauseLabel::before {
+    background: var(--champagne);
+  }
+
+  .snowPause:checked ~ .christmasSnow .snowflake {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes christmas-snow-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  8%,
+  88% {
+    opacity: var(--snow-opacity);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--snow-drift), 100%);
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .christmasSnow::before {
+    opacity: 0.48;
+  }
+
+  .snowflake:nth-child(3n) {
+    display: none;
+  }
+}
+
 .nebula,
 .goldDust,
 .shootingStar {
