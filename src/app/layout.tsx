@@ -1,13 +1,17 @@
 import MotionPreferences from '@/components/MotionPreferences/MotionPreferences';
+import { NewPatientOfferProvider } from '@/components/NewPatientOffer/NewPatientOfferProvider';
 import RouteAwareSiteShell from '@/components/RouteAwareSiteShell/RouteAwareSiteShell';
 import TrackingProvider from '@/components/TrackingProvider/TrackingProvider';
 import CookieConsentBridge from '@/components/CookieConsentBridge/CookieConsentBridge';
 import { practiceStructuredData, SITE_URL } from '@/lib/site';
+import { getNewPatientOffer } from '@/lib/newPatientOffer';
 import type { Metadata } from 'next';
 import { IBM_Plex_Sans, Playfair_Display } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import './reset.css';
+
+export const revalidate = 3600;
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -109,51 +113,6 @@ export default function RootLayout({
 
         <meta name='google-site-verification' content='6AoMb9jPZjKrBtnIYhIpHOb96jJ_QaDRMAIqUffMCMw' />
 
-        {/* Meta Pixel with Cookiebot Compliance */}
-        {/* <Script id='meta-pixel' strategy='afterInteractive'>
-          {`
-  !function(f,b,e,v,n,t,s){
-    if(f.fbq)return;
-    n=f.fbq=function(){n.callMethod ?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
-    t=b.createElement(e);t.async=!0;t.src=v;
-    s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)
-  }(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
-
-  // Start with consent revoked
-  window.fbq('consent', 'revoke');
-
-  // When Cookiebot signals consent status
-  window.addEventListener('CookiebotOnConsentReady', function() {
-    if (Cookiebot.consent.marketing) {
-      window.fbq('consent', 'grant');
-      window.fbq('init','539899052125710');
-      window.fbq('track','PageView');
-    }
-  }, false);
-`}
-        </Script> */}
-
-        {/* Meta Pixel */}
-        {/* <Script id='meta-pixel' strategy='afterInteractive'>
-          {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '4387651841513330');
-            fbq('track', 'PageView');
-          `}
-        </Script>
-        */}
-
         {/* Structured data */}
         <script
           type='application/ld+json'
@@ -164,7 +123,9 @@ export default function RootLayout({
         <CookieConsentBridge />
         <MotionPreferences>
           <TrackingProvider>
-            <RouteAwareSiteShell>{children}</RouteAwareSiteShell>
+            <NewPatientOfferProvider initialLabel={getNewPatientOffer(Date.now()).label}>
+              <RouteAwareSiteShell>{children}</RouteAwareSiteShell>
+            </NewPatientOfferProvider>
           </TrackingProvider>
         </MotionPreferences>
       </body>

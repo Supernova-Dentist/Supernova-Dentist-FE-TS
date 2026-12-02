@@ -87,6 +87,11 @@ export function trackMetaEvent(eventName: string, parameters?: Record<string, un
   window.fbq('trackCustom', eventName, parameters);
 }
 
+export function trackMetaLead() {
+  if (!hasMarketingConsent() || typeof window.fbq !== 'function') return;
+  window.fbq('track', 'Lead');
+}
+
 function buildTrackingData(includeMarketingIds = hasMarketingConsent(), includeReferrer = true): TrackingData {
   const params = new URLSearchParams(window.location.search);
   const value = (name: string) => params.get(name)?.slice(0, 500) ?? null;

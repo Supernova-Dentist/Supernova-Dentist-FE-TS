@@ -4,6 +4,7 @@ import ConsultFindUs from '@/components/FindUs/ConsultFindUs';
 import ConsultationTrustStrip from '@/components/ConsultationTrustStrip/ConsultationTrustStrip';
 import { consultationTrustContent } from '@/components/ConsultationTrustStrip/consultationTrustContent';
 import GeneralPromotionForm from '@/components/PromotionForm/GeneralPromotionForm';
+import { NewPatientOfferSection } from '@/components/NewPatientOffer/NewPatientOfferSection';
 import { GeneralSparklesPreview } from '@/components/SparklesPreview/GeneralSparklesPreview';
 import { extendPracticeStructuredData } from '@/lib/site';
 
@@ -173,9 +174,13 @@ export default function Home() {
         }}
       />
       <GeneralSparklesPreview />
-      <section id='consultation-form' className='scroll-mt-24 bg-porcelain px-5 py-16 sm:px-8 lg:px-12 lg:py-24' aria-label='Dental appointment enquiry'>
-        <GeneralPromotionForm />
-      </section>
+      <div id='consultation-form' className='scroll-mt-44' tabIndex={-1}>
+        <NewPatientOfferSection showGeneralEnquiryLink fallback={(
+          <section className='bg-porcelain px-5 py-16 sm:px-8 lg:px-12 lg:py-24' aria-label='Dental appointment enquiry'>
+            <GeneralPromotionForm />
+          </section>
+        )} />
+      </div>
       <div className='campaign-trust-strip bg-ivory px-5 py-4 sm:px-8 lg:px-12'>
         <ConsultationTrustStrip content={consultationTrustContent.appointment} />
       </div>

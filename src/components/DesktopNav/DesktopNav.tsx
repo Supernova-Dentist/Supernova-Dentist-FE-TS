@@ -31,7 +31,7 @@ export default function DesktopNav() {
           </FlyoutLink>
         </li>
 
-        <li className='absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-8'>
+        <li className='absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-8'>
           {navLinks.map(({ name, flyout, url }) => (
             <FlyoutLink key={name} href={url ?? '#'} flyoutItems={flyout}>
               {name}

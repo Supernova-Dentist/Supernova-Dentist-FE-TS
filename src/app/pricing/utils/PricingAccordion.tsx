@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { useNewPatientOffer } from '@/components/NewPatientOffer/NewPatientOfferProvider';
+import { newPatientOfferHref } from '@/lib/newPatientOffer';
 import Link from 'next/link';
 import { FiArrowRight } from 'react-icons/fi';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -91,6 +93,7 @@ const serviceLinksByTitle: Record<string, Array<{ label: string; href: string; e
 };
 
 export const PricingAccordion: React.FC<PricingAccordionProps> = ({ pricingItems }) => {
+  const offerLabel = useNewPatientOffer();
   return (
     <div className='mx-auto max-w-4xl'>
       <p className='mb-6 text-sm leading-6 text-taupe'>
@@ -140,6 +143,11 @@ export const PricingAccordion: React.FC<PricingAccordionProps> = ({ pricingItems
                     } `}
                   >
                     {product.description}
+                    {offerLabel !== null && pricingItem.title === 'Examinations' && idx === 0 && (
+                      <Link href={newPatientOfferHref} scroll={false} className='mt-1 flex min-h-11 w-fit items-center font-semibold text-[#79435f] underline underline-offset-4'>
+                        £69 new patient offer
+                      </Link>
+                    )}
                   </span>
                   <div className='flex flex-col items-end text-right text-sm text-obsidian sm:text-base'>
                     {Boolean(product.priceDescriptionBefore) && (

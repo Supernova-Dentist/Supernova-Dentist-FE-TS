@@ -7,8 +7,12 @@ import MobileNavigation from '@/components/MobileNavigation/MobileNavigation';
 import { usePathname } from 'next/navigation';
 import { isLocalReachPage } from '@/lib/localreach';
 import { HygieneAvailabilityBanner } from '@/components/StickyBanner/HygieneAvailabilityBanner';
+import { canShowOfferBanner, NewPatientOfferBanner, offerBannerHeight } from '@/components/NewPatientOffer/NewPatientOfferBanner';
+import { useNewPatientOffer } from '@/components/NewPatientOffer/NewPatientOfferProvider';
 // import { OpenDayBanner } from '@/components/StickyBanner/OpenDayBanner';
 import React, { useEffect, useRef, useState } from 'react';
+
+const offerDismissalKey = 'new-patient-offer-2026-dismissed';
 
 // Hook to get window size
 export const useWindowSize = () => {
@@ -40,6 +44,9 @@ const MainNav = () => {
   const isMobile = width <= 1024;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const offerLabel = useNewPatientOffer();
+  const [offerDismissed, setOfferDismissed] = useState(false);
+  const showOffer = Boolean(offerLabel) && !offerDismissed && canShowOfferBanner(pathname);
 
   const showConsultationLandingPage =
     pathname === '/smile-makeover-consultation' ||
@@ -109,9 +116,24 @@ const MainNav = () => {
 
   useEffect(() => {
     setIsMounted(true);
+    try {
+      setOfferDismissed(sessionStorage.getItem(offerDismissalKey) === 'true');
+    } catch {
+      // The banner can still be dismissed in memory.
+    }
   }, []);
 
-  if (!isMounted) return <nav />;
+  function dismissOffer() {
+    setOfferDismissed(true);
+    try {
+      sessionStorage.setItem(offerDismissalKey, 'true');
+    } catch {
+      // The in-memory dismissal remains in effect.
+    }
+  }
+
+  const offerSpacer = showOffer ? <div aria-hidden='true' className={offerBannerHeight} /> : null;
+  if (!isMounted) return offerSpacer;
 
   return (
     <>
@@ -148,10 +170,12 @@ const MainNav = () => {
         ) : (
           <DesktopNav />
         )}
-        {!showConsultationLandingPage &&
+        {showOffer && offerLabel !== null && !mobileMenuOpen && <NewPatientOfferBanner label={offerLabel} pathname={pathname} onDismiss={dismissOffer} />}
+        {!showOffer && !showConsultationLandingPage &&
           !mobileMenuOpen &&
           pathname !== '/general-dentistry/emergency-dentistry' && <HygieneAvailabilityBanner />}
       </header>
+      {offerSpacer}
     </>
   );
 };

@@ -1,4 +1,5 @@
 import AuroraHero from '@/components/blocks/AuroraHero/AuroraHero';
+import { NewPatientOfferSection } from '@/components/NewPatientOffer/NewPatientOfferSection';
 import googleReviewMockData from '@/components/GoogleReview/googleReviewMockData';
 import { DentallyPortal } from '@/lib/constants';
 import { practiceLocation } from '@/lib/practiceLocation';
@@ -115,6 +116,7 @@ export default function Home() {
   return (
     <main className='min-w-0 overflow-x-clip bg-porcelain text-obsidian'>
       <AuroraHero />
+      <NewPatientOfferSection />
 
       <section aria-label='What to expect' className='border-b border-stone bg-ivory'>
         <div className='mx-auto grid max-w-7xl divide-y divide-stone px-6 sm:px-8 md:grid-cols-3 md:divide-x md:divide-y-0 lg:px-12'>

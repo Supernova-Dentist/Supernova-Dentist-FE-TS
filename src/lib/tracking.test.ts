@@ -11,6 +11,7 @@ import {
   saveTracking,
   trackGoogleAdsConversion,
   trackMetaEvent,
+  trackMetaLead,
 } from './tracking';
 
 describe('tracking consent boundary', () => {
@@ -81,7 +82,8 @@ describe('tracking consent boundary', () => {
   it('gates analytics and advertising events independently', () => {
     pushAnalyticsEvent({ event: 'lead' });
     trackGoogleAdsConversion({ send_to: 'AW-test' });
-    trackMetaEvent('Lead');
+    trackMetaEvent('CustomLead');
+    trackMetaLead();
     expect(window.dataLayer).toHaveLength(0);
     expect(window.gtag).not.toHaveBeenCalled();
     expect(window.fbq).not.toHaveBeenCalled();
@@ -90,10 +92,15 @@ describe('tracking consent boundary', () => {
     pushAnalyticsEvent({ event: 'lead' });
     expect(window.dataLayer).toEqual([{ event: 'lead' }]);
     expect(window.gtag).not.toHaveBeenCalled();
+    trackMetaLead();
+    expect(window.fbq).not.toHaveBeenCalled();
     localStorage.setItem(MARKETING_CONSENT_KEY, 'granted');
     trackGoogleAdsConversion({ send_to: 'AW-test' });
-    trackMetaEvent('Lead');
+    trackMetaEvent('CustomLead');
+    trackMetaLead();
     expect(window.gtag).toHaveBeenCalledWith('event', 'conversion', { send_to: 'AW-test' });
-    expect(window.fbq).toHaveBeenCalledWith('trackCustom', 'Lead', undefined);
+    expect(window.fbq).toHaveBeenCalledTimes(2);
+    expect(window.fbq).toHaveBeenNthCalledWith(1, 'trackCustom', 'CustomLead', undefined);
+    expect(window.fbq).toHaveBeenNthCalledWith(2, 'track', 'Lead');
   });
 });

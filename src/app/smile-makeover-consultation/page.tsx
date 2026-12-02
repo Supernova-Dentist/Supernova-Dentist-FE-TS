@@ -5,6 +5,7 @@ import ConsultFindUs from '@/components/FindUs/ConsultFindUs';
 import ConsultationTrustStrip from '@/components/ConsultationTrustStrip/ConsultationTrustStrip';
 import { consultationTrustContent } from '@/components/ConsultationTrustStrip/consultationTrustContent';
 import ConsultationPromotionForm from '@/components/PromotionForm/ConsultationPromotionForm';
+import { NewPatientOfferSection } from '@/components/NewPatientOffer/NewPatientOfferSection';
 import SmileTransformations from '@/components/SmileTransformations/SmileTransformations';
 import { ConsultationSparklesPreview } from '@/components/SparklesPreview/ConsultationSparklesPreview';
 import { extendPracticeStructuredData } from '@/lib/site';
@@ -175,9 +176,13 @@ export default function Home() {
         }}
       />
       <ConsultationSparklesPreview />
-      <section id='consultation-form' className='scroll-mt-24 bg-porcelain px-5 py-16 sm:px-8 lg:px-12 lg:py-24' aria-label='Cosmetic consultation enquiry'>
-        <ConsultationPromotionForm />
-      </section>
+      <div id='consultation-form' className='scroll-mt-44' tabIndex={-1}>
+        <NewPatientOfferSection smileMakeover fallback={(
+          <section className='bg-porcelain px-5 py-16 sm:px-8 lg:px-12 lg:py-24' aria-label='Cosmetic consultation enquiry'>
+            <ConsultationPromotionForm />
+          </section>
+        )} />
+      </div>
       <div className='campaign-trust-strip bg-ivory px-5 py-4 sm:px-8 lg:px-12'>
         <ConsultationTrustStrip content={consultationTrustContent.cosmetic} />
       </div>

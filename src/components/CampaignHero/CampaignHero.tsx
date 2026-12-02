@@ -11,9 +11,10 @@ type CampaignHeroProps = {
   highlightedTitle: string;
   description: string;
   details: string;
+  showNewPatientOffer?: boolean;
 };
 
-export default function CampaignHero({ eyebrow, title, highlightedTitle, description, details }: CampaignHeroProps) {
+export default function CampaignHero({ eyebrow, title, highlightedTitle, description, details, showNewPatientOffer }: CampaignHeroProps) {
   return (
     <section
       aria-labelledby='campaign-hero-title'
@@ -46,6 +47,7 @@ export default function CampaignHero({ eyebrow, title, highlightedTitle, descrip
           <div className='mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap'>
             <ScrollToPromotionFormButton
               type='button'
+              showNewPatientOffer={showNewPatientOffer}
               className='inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-champagne px-6 text-sm font-semibold text-obsidian transition-colors hover:bg-lightGold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-dark focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian'
             >
               Start your enquiry
@@ -68,7 +70,9 @@ export default function CampaignHero({ eyebrow, title, highlightedTitle, descrip
           <p className='text-xs font-semibold uppercase tracking-[0.2em] text-gold-text-dark'>A calm first step</p>
           <p className='mt-4 text-pretty text-xl leading-8 text-ivory/85'>{details}</p>
           <p className='mt-5 text-sm leading-7 text-ivory/60'>
-            Share your details below and the practice team will contact you about the appropriate next step.
+            {showNewPatientOffer === true
+              ? 'Our team can help if you have any questions about booking.'
+              : 'Share your details below and the practice team will contact you about the appropriate next step.'}
           </p>
         </aside>
       </div>
